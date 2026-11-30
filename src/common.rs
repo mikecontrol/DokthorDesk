@@ -2480,13 +2480,17 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 
 pub fn load_custom_client() {
     *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = "kevin237.mikrus.xyz:20237".to_owned();
-    config::DEFAULT_SETTINGS
-        .write()
-        .unwrap()
-        .insert(
+    {
+        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+        defaults.insert(
             "relay-server".to_owned(),
             "kevin237.mikrus.xyz:30237".to_owned(),
         );
+        defaults.insert(
+            "api-server".to_owned(),
+            "https://dokthordesk.mikrus.dev".to_owned(),
+        );
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
