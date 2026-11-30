@@ -2144,7 +2144,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = "UMuQQ5RB+A0+fzwaOxvo7HxLjfQjPMb6zoJVqYEs8nI=".to_owned();
     }
     key
 }
@@ -2479,6 +2479,14 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = "kevin237.mikrus.xyz:20237".to_owned();
+    config::DEFAULT_SETTINGS
+        .write()
+        .unwrap()
+        .insert(
+            "relay-server".to_owned(),
+            "kevin237.mikrus.xyz:30237".to_owned(),
+        );
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
