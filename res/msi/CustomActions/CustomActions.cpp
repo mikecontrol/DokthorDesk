@@ -769,38 +769,41 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
         goto LExit;
     }
 
-    // Build narrow JSON. The config values are ASCII.
-    std::string json = "{";
-    bool first = true;
-    auto addField = [&](const char* name, const std::wstring& value) {
-        if (value.empty()) return;
-        if (!first) json += ",";
-        first = false;
-        json += "\"";
-        json += name;
-        json += "\":\"";
-        for (wchar_t ch : value) json += (char)ch;
-        json += "\"";
-    };
-    addField("custom-rendezvous-server", id);
-    addField("relay-server", relay);
-    addField("key", key);
-    addField("api-server", api);
-    json += "}";
+    // Build narrow JSON and write custom.txt. The block keeps these
+    // initializations clear of the `goto LExit` paths above.
+    {
+        std::string json = "{";
+        bool first = true;
+        auto addField = [&](const char* name, const std::wstring& value) {
+            if (value.empty()) return;
+            if (!first) json += ",";
+            first = false;
+            json += "\"";
+            json += name;
+            json += "\":\"";
+            for (wchar_t ch : value) json += (char)ch;
+            json += "\"";
+        };
+        addField("custom-rendezvous-server", id);
+        addField("relay-server", relay);
+        addField("key", key);
+        addField("api-server", api);
+        json += "}";
 
-    std::string path;
-    for (wchar_t ch : installFolder) path += (char)ch;
-    path += "custom.txt";
+        std::string path;
+        for (wchar_t ch : installFolder) path += (char)ch;
+        path += "custom.txt";
 
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (!out.is_open()) {
-        WcaLog(LOGMSG_STANDARD, "Failed to open custom.txt for writing.");
-        hr = E_FAIL;
-        ExitOnFailure(hr, "failed to open custom.txt");
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        if (!out.is_open()) {
+            WcaLog(LOGMSG_STANDARD, "Failed to open custom.txt for writing.");
+            hr = E_FAIL;
+            ExitOnFailure(hr, "failed to open custom.txt");
+        }
+        out << json;
+        out.close();
+        WcaLog(LOGMSG_STANDARD, "Client config written to %s", path.c_str());
     }
-    out << json;
-    out.close();
-    WcaLog(LOGMSG_STANDARD, "Client config written to %s", path.c_str());
 
 LExit:
     if (pwzData) ReleaseStr(pwzData);
