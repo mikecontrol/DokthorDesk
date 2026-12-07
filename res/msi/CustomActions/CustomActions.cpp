@@ -7,6 +7,7 @@
 #include <winternl.h>
 #include <netfw.h>
 #include <shlwapi.h>
+#include <fstream>
 
 #include "./Common.h"
 
