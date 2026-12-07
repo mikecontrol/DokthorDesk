@@ -106,6 +106,26 @@ pub fn core_main() -> Option<CoreMainAction> {
         }
         i += 1;
     }
+    {
+        let mut i = 0;
+        while i < args.len() {
+            let key = match args[i].as_str() {
+                "--id" => Some("custom-rendezvous-server"),
+                "--relay" => Some("relay-server"),
+                "--key" => Some("key"),
+                "--api" => Some("api-server"),
+                _ => None,
+            };
+            if let Some(k) = key {
+                if let Some(v) = args.get(i + 1) {
+                    config::Config::set_option(k.to_owned(), v.clone());
+                    i += 2;
+                    continue;
+                }
+            }
+            i += 1;
+        }
+    }
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     if args.is_empty() {
         #[cfg(target_os = "linux")]
