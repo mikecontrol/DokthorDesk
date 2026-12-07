@@ -2493,7 +2493,7 @@ pub fn load_custom_client() {
     }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
-        read_custom_client(data.trim());
+        read_custom_client_config(data.trim());
         return;
     }
     let Some(path) = std::env::current_exe().map_or(None, |x| x.parent().map(|x| x.to_path_buf()))
@@ -2508,7 +2508,29 @@ pub fn load_custom_client() {
             log::error!("Failed to read custom client config");
             return;
         };
-        read_custom_client(&data.trim());
+        read_custom_client_config(&data.trim());
+    }
+}
+
+fn read_custom_client_config(data: &str) {
+    let data = data.trim();
+    if data.starts_with('{') {
+        read_plain_config(data);
+    } else {
+        read_custom_client(data);
+    }
+}
+
+fn read_plain_config(data: &str) {
+    let Ok(map) = serde_json::from_str::<HashMap<String, String>>(data) else {
+        log::error!("Failed to parse plain custom client config");
+        return;
+    };
+    let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+    for (k, v) in map {
+        if !v.is_empty() {
+            defaults.insert(k, v);
+        }
     }
 }
 

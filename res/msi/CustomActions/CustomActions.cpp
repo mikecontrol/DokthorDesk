@@ -717,6 +717,96 @@ LExit:
     return WcaFinalize(er);
 }
 
+UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
+{
+    HRESULT hr = S_OK;
+    DWORD er = ERROR_SUCCESS;
+    LPWSTR pwzData = NULL;
+    std::wstring installFolder;
+    std::wstring id;
+    std::wstring relay;
+    std::wstring key;
+    std::wstring api;
+
+    hr = WcaInitialize(hInstall, "WriteClientConfig");
+    ExitOnFailure(hr, "Failed to initialize");
+
+    hr = WcaGetProperty(L"CustomActionData", &pwzData);
+    ExitOnFailure(hr, "failed to get CustomActionData");
+
+    // "<install folder>|<id>|<relay>|<key>|<api>". Split here rather than through
+    // WcaReadStringFromCaData, whose delimiter is a literal wide char 128 that a
+    // Formatted property value cannot carry.
+    {
+        std::wstring data(pwzData);
+        std::wstring parts[5];
+        size_t start = 0;
+        for (int i = 0; i < 5; ++i) {
+            size_t sep = data.find(L'|', start);
+            if (sep == std::wstring::npos) {
+                parts[i] = data.substr(start);
+                start = data.size();
+            } else {
+                parts[i] = data.substr(start, sep - start);
+                start = sep + 1;
+            }
+        }
+        installFolder = parts[0];
+        id = parts[1];
+        relay = parts[2];
+        key = parts[3];
+        api = parts[4];
+    }
+
+    if (installFolder.empty()) {
+        WcaLog(LOGMSG_STANDARD, "Install folder is empty, skipping client config.");
+        goto LExit;
+    }
+
+    if (id.empty() && relay.empty() && key.empty() && api.empty()) {
+        WcaLog(LOGMSG_STANDARD, "No client config parameters provided, skipping custom.txt.");
+        goto LExit;
+    }
+
+    // Build narrow JSON. The config values are ASCII.
+    std::string json = "{";
+    bool first = true;
+    auto addField = [&](const char* name, const std::wstring& value) {
+        if (value.empty()) return;
+        if (!first) json += ",";
+        first = false;
+        json += "\"";
+        json += name;
+        json += "\":\"";
+        for (wchar_t ch : value) json += (char)ch;
+        json += "\"";
+    };
+    addField("custom-rendezvous-server", id);
+    addField("relay-server", relay);
+    addField("key", key);
+    addField("api-server", api);
+    json += "}";
+
+    std::string path;
+    for (wchar_t ch : installFolder) path += (char)ch;
+    path += "custom.txt";
+
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) {
+        WcaLog(LOGMSG_STANDARD, "Failed to open custom.txt for writing.");
+        hr = E_FAIL;
+        ExitOnFailure(hr, "failed to open custom.txt");
+    }
+    out << json;
+    out.close();
+    WcaLog(LOGMSG_STANDARD, "Client config written to %s", path.c_str());
+
+LExit:
+    if (pwzData) ReleaseStr(pwzData);
+    er = SUCCEEDED(hr) ? ERROR_SUCCESS : ERROR_INSTALL_FAILURE;
+    return WcaFinalize(er);
+}
+
 UINT __stdcall AddRegSoftwareSASGeneration(__in MSIHANDLE hInstall)
 {
     HRESULT hr = S_OK;
