@@ -118,7 +118,10 @@ pub fn core_main() -> Option<CoreMainAction> {
             };
             if let Some(k) = key {
                 if let Some(v) = args.get(i + 1) {
-                    config::Config::set_option(k.to_owned(), v.clone());
+                    config::OVERWRITE_SETTINGS
+                        .write()
+                        .unwrap()
+                        .insert(k.to_owned(), v.clone());
                     i += 2;
                     continue;
                 }

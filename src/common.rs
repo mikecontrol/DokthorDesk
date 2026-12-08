@@ -2479,14 +2479,21 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
-    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = "kevin237.mikrus.xyz:20237".to_owned();
     {
-        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
-        defaults.insert(
+        let mut overrides = config::OVERWRITE_SETTINGS.write().unwrap();
+        overrides.insert(
+            "custom-rendezvous-server".to_owned(),
+            "kevin237.mikrus.xyz:20237".to_owned(),
+        );
+        overrides.insert(
             "relay-server".to_owned(),
             "kevin237.mikrus.xyz:30237".to_owned(),
         );
-        defaults.insert(
+        overrides.insert(
+            "key".to_owned(),
+            "UMuQQ5RB+A0+fzwaOxvo7HxLjfQjPMb6zoJVqYEs8nI=".to_owned(),
+        );
+        overrides.insert(
             "api-server".to_owned(),
             "https://dokthordesk.mikrus.dev".to_owned(),
         );
@@ -2526,10 +2533,10 @@ fn read_plain_config(data: &str) {
         log::error!("Failed to parse plain custom client config");
         return;
     };
-    let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+    let mut overrides = config::OVERWRITE_SETTINGS.write().unwrap();
     for (k, v) in map {
         if !v.is_empty() {
-            defaults.insert(k, v);
+            overrides.insert(k, v);
         }
     }
 }
