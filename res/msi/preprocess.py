@@ -482,6 +482,9 @@ def init_global_vars(dist_dir, app_name, args):
     if not version_pattern.match(g_version):
         print(f"Error: version {g_version} not found in {dist_app}")
         return False
+    # MSI ProductVersion must be all-numeric, so drop a semver pre-release
+    # suffix such as "1.5.3-d" -> "1.5.3" before appending the revision.
+    g_version = re.match(r"\d+\.\d+\.\d+", g_version).group(0)
     if g_version.count(".") == 2:
         # https://github.com/dotnet/runtime/blob/5535e31a712343a63f5d7d796cd874e563e5ac14/src/libraries/System.Private.CoreLib/src/System/Version.cs
         if args.revision_version < 0 or args.revision_version > 2147483647:
