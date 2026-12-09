@@ -25,6 +25,7 @@
 		<Property Id="RELAY" Secure="yes" />
 		<Property Id="KEY" Secure="yes" />
 		<Property Id="API" Secure="yes" />
+		<Property Id="MACHINEPASS" Secure="yes" />
 		<CustomAction Id="TerminateProcesses.SetParam" Return="check" Property="TerminateProcesses" Value="$(var.Product).exe" />
 		<CustomAction Id="TerminateBrokers.SetParam" Return="check" Property="TerminateProcesses" Value="RuntimeBroker_rustdesk.exe" />
 		<CustomAction Id="SetPropertyIsServiceRunning.SetParam.AppName" Return="check" Property="AppName" Value="$(var.Product)" />
@@ -42,7 +43,7 @@
 		     every custom client. -->
 		<CustomAction Id="InstallPrinter.SetParam" Return="check" Property="InstallPrinter" Value="[ProductName]|[INSTALLFOLDER_INNER]" />
 		<CustomAction Id="UninstallPrinter.SetParam" Return="check" Property="UninstallPrinter" Value="[ProductName]" />
-		<CustomAction Id="WriteClientConfig.SetParam" Return="check" Property="WriteClientConfig" Value="[INSTALLFOLDER_INNER]|[ID]|[RELAY]|[KEY]|[API]" />
+		<CustomAction Id="WriteClientConfig.SetParam" Return="check" Property="WriteClientConfig" Value="[INSTALLFOLDER_INNER]|[ID]|[RELAY]|[KEY]|[API]|[MACHINEPASS]" />
 		<InstallExecuteSequence>
 
 			<Custom Action="SetPropertyIsServiceRunning" After="InstallInitialize" Condition="Installed" />

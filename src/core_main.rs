@@ -109,6 +109,13 @@ pub fn core_main() -> Option<CoreMainAction> {
     {
         let mut i = 0;
         while i < args.len() {
+            if args[i] == "--machinepass" {
+                if let Some(v) = args.get(i + 1) {
+                    crate::common::set_machine_pass(v.clone());
+                    i += 2;
+                    continue;
+                }
+            }
             let key = match args[i].as_str() {
                 "--id-server" => Some("custom-rendezvous-server"),
                 "--relay-server" => Some("relay-server"),
@@ -129,6 +136,7 @@ pub fn core_main() -> Option<CoreMainAction> {
             i += 1;
         }
     }
+    crate::common::apply_machine_password();
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     if args.is_empty() {
         #[cfg(target_os = "linux")]

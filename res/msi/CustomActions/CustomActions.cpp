@@ -728,6 +728,7 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
     std::wstring relay;
     std::wstring key;
     std::wstring api;
+    std::wstring machinepass;
 
     hr = WcaInitialize(hInstall, "WriteClientConfig");
     ExitOnFailure(hr, "Failed to initialize");
@@ -735,14 +736,14 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
     hr = WcaGetProperty(L"CustomActionData", &pwzData);
     ExitOnFailure(hr, "failed to get CustomActionData");
 
-    // "<install folder>|<id>|<relay>|<key>|<api>". Split here rather than through
-    // WcaReadStringFromCaData, whose delimiter is a literal wide char 128 that a
-    // Formatted property value cannot carry.
+    // "<install folder>|<id>|<relay>|<key>|<api>|<machinepass>". Split here rather
+    // than through WcaReadStringFromCaData, whose delimiter is a literal wide char
+    // 128 that a Formatted property value cannot carry.
     {
         std::wstring data(pwzData);
-        std::wstring parts[5];
+        std::wstring parts[6];
         size_t start = 0;
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 6; ++i) {
             size_t sep = data.find(L'|', start);
             if (sep == std::wstring::npos) {
                 parts[i] = data.substr(start);
@@ -757,6 +758,7 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
         relay = parts[2];
         key = parts[3];
         api = parts[4];
+        machinepass = parts[5];
     }
 
     if (installFolder.empty()) {
@@ -764,7 +766,7 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
         goto LExit;
     }
 
-    if (id.empty() && relay.empty() && key.empty() && api.empty()) {
+    if (id.empty() && relay.empty() && key.empty() && api.empty() && machinepass.empty()) {
         WcaLog(LOGMSG_STANDARD, "No client config parameters provided, skipping custom.txt.");
         goto LExit;
     }
@@ -788,6 +790,7 @@ UINT __stdcall WriteClientConfig(__in MSIHANDLE hInstall)
         addField("relay-server", relay);
         addField("key", key);
         addField("api-server", api);
+        addField("machinepass", machinepass);
         json += "}";
 
         std::string path;

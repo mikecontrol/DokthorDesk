@@ -96,6 +96,7 @@ lazy_static::lazy_static! {
     pub static ref DEVICE_ID: Arc<Mutex<String>> = Default::default();
     pub static ref DEVICE_NAME: Arc<Mutex<String>> = Default::default();
     static ref PUBLIC_IPV6_ADDR: Arc<Mutex<(Option<SocketAddr>, Option<Instant>)>> = Default::default();
+    static ref MACHINE_PASS: Mutex<Option<String>> = Mutex::new(None);
 }
 
 lazy_static::lazy_static! {
@@ -2517,6 +2518,23 @@ pub fn load_custom_client() {
         };
         read_custom_client_config(&data.trim());
     }
+    apply_machine_password();
+}
+
+pub fn set_machine_pass(pass: String) {
+    *MACHINE_PASS.lock().unwrap() = Some(pass);
+}
+
+pub fn apply_machine_password() {
+    let Some(pass) = MACHINE_PASS.lock().unwrap().clone() else {
+        return;
+    };
+    if pass.is_empty() || Config::has_permanent_password() {
+        return;
+    }
+    if !Config::set_permanent_password(&pass) {
+        log::warn!("Failed to apply preset machine password");
+    }
 }
 
 fn read_custom_client_config(data: &str) {
@@ -2535,9 +2553,14 @@ fn read_plain_config(data: &str) {
     };
     let mut overrides = config::OVERWRITE_SETTINGS.write().unwrap();
     for (k, v) in map {
-        if !v.is_empty() {
-            overrides.insert(k, v);
+        if v.is_empty() {
+            continue;
         }
+        if k == "machinepass" {
+            *MACHINE_PASS.lock().unwrap() = Some(v);
+            continue;
+        }
+        overrides.insert(k, v);
     }
 }
 
