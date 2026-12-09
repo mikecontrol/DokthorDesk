@@ -110,8 +110,8 @@ pub fn core_main() -> Option<CoreMainAction> {
         let mut i = 0;
         while i < args.len() {
             let key = match args[i].as_str() {
-                "--id" => Some("custom-rendezvous-server"),
-                "--relay" => Some("relay-server"),
+                "--id-server" => Some("custom-rendezvous-server"),
+                "--relay-server" => Some("relay-server"),
                 "--key" => Some("key"),
                 "--api" => Some("api-server"),
                 _ => None,
